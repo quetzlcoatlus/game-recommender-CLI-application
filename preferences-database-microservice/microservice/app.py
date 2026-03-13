@@ -9,8 +9,8 @@ load_dotenv()
 
 # Instance variables that control the Flask app and MySQL connection
 app = Flask(__name__)
-PORT = 3008
-DEBUG_MODE = True
+PORT = os.getenv('PORT')
+DEBUG_MODE = bool(os.getenv('DEBUG_MODE'))
 
 dbconfig = {
     'host':       os.getenv('MYSQL_DATABASE_HOST'),
