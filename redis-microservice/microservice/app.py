@@ -10,14 +10,14 @@ import datetime
 # A backend microservice to update the Redis database.
 # It also verifies the JWT token before retrieving information. 
 # -----------------------------
-DEBUG_MODE = True
 TIME_UNTIL_EXPIRED = 30 * 60 # Seconds until token is considered expired 30 minutes
 
 load_dotenv()
 PASSWORD = os.getenv("REDIS_DATABASE_PASSWORD")
 
-PORT = os.getenv("PORT")
-REDIS_DATABASE_PORT = os.getenv("REDIS_DATABASE_PORT")
+PORT = os.getenv("PORT", 7002)
+REDIS_DATABASE_PORT = os.getenv("REDIS_DATABASE_PORT", 6379)
+DEBUG_MODE = os.getenv("DEBUG_MODE") == "True"
 
 app = Flask(__name__)
 redis_app = redis.Redis(

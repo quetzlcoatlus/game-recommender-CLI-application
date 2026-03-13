@@ -7,7 +7,7 @@ load_dotenv()
 
 app = Flask(__name__)
 PORT = os.getenv("PORT", 7006)
-DEBUG_MODE = bool(os.getenv("DEBUG_MODE", False))
+DEBUG_MODE = os.getenv("DEBUG_MODE") == "True"
 
 # Basic class for holding quote information
 class Quote():

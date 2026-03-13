@@ -20,6 +20,9 @@ from textual.reactive import reactive
 from auth_and_preferences import User, validate_credentials, VALID_USERS
 import preference_options
 
+from dotenv import load_dotenv
+import os
+
 BACKEND_URL = "http://127.0.0.1:7001"
 
 
