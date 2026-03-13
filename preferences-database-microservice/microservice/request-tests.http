@@ -1,0 +1,92 @@
+GET http://localhost:3008/ HTTP/1.1
+
+###
+
+POST http://localhost:3008/initialize_user HTTP/1.1
+Content-Type: application/json
+
+{
+    "user_id": "1234"
+}
+
+###
+
+POST http://localhost:3008/initialize_user HTTP/1.1
+Content-Type: application/json
+
+{
+    "user_id": "5678"
+}
+
+###
+
+POST http://localhost:3008/add_preference HTTP/1.1
+Content-Type: application/json
+
+{
+    "user_id": "5678",
+    "preference": "genre",
+    "preference_values": ["RPG"]
+}
+
+###
+
+POST http://localhost:3008/add_preference HTTP/1.1
+Content-Type: application/json
+
+{
+    "user_id": "1234",
+    "preference": "genre",
+    "preference_values": ["RPG"]
+}
+
+###
+
+POST http://localhost:3008/get_preferences HTTP/1.1
+Content-Type: application/json
+
+{
+    "user_id": "1234"
+}
+
+###
+
+POST http://localhost:3008/get_preferences HTTP/1.1
+Content-Type: application/json
+
+{
+    "user_id": "5678",
+    "preference": "genre"
+}
+
+###
+
+POST http://localhost:3008/get_preferences HTTP/1.1
+Content-Type: application/json
+
+{
+    "user_id": "5678",
+    "preference": "date"
+}
+
+###
+
+POST http://localhost:3008/update_preference HTTP/1.1
+Content-Type: application/json
+
+{
+    "user_id": "5678",
+    "preference": "date",
+    "preference_values": ["2026-01-01", "2026-02-04"]
+}
+
+###
+
+POST http://localhost:3008/delete_preference HTTP/1.1
+Content-Type: application/json
+
+{
+    "user_id": "5678",
+    "preference": "genre",
+    "preference_values": ["RPG"]
+}

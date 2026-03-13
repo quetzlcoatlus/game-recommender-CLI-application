@@ -1,0 +1,31 @@
+services:
+  mariadb:
+    image: mariadb:${MARIADB_VERSION}
+    container_name: mariadb-local
+    restart: unless-stopped
+
+    # Fixed localhost port for your microservice
+    ports:
+      - "${DB_PORT}:3306"   # Host:Container
+
+    # Persistent data saved in a folder beside this compose file
+    volumes:
+      - ./data:/var/lib/mysql
+      # Optional: init scripts
+      # - ./initdb:/docker-entrypoint-initdb.d:ro
+
+    environment:
+      MARIADB_ROOT_PASSWORD: ${MARIADB_ROOT_PASSWORD}
+      MARIADB_DATABASE: ${MARIADB_DATABASE}
+      MARIADB_USER: ${MARIADB_USER}
+      MARIADB_PASSWORD: ${MARIADB_PASSWORD}
+
+    # Ping the database to check if it's up and running
+    
+    # Tries every 10 seconds, with a timeout of 5 seconds, 
+    # and retries up to 5 times before marking the container as unhealthy
+    healthcheck:
+      test: ["CMD-SHELL", "mariadb-admin ping -uroot -p$${MARIADB_ROOT_PASSWORD} --silent"]
+      interval: 10s
+      timeout: 5s
+      retries: 5

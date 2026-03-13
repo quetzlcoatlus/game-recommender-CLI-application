@@ -1,0 +1,6 @@
+__pycache__/
+.venv
+steamdb.json
+private.pem
+public.pem
+.env
