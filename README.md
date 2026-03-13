@@ -82,16 +82,19 @@ Details for how to format requests in README.md for microservice
 ### game-catalog-microservice
 Default Port: 7004
 
-TODO
+- /match_preferences: Returns a set of games with metadata to the recommender
 
 ### game-recommender-microservice
 Default Port: 7005
 
-TODO
+- /: Shows the service is running
+- /get_recommendations: Calculates recommendations, communicating with preferences and catalog using a user ID passed from main
 
 ### quote-generator-microservice
 Default Port: 7006
+
 - /quote: Takes a category and based on that returns a quote for the main program
 
 ## Overall design diagram
 
+![Diagram of overall project with arrows showing how each microservice interoperates](overall-project-diagram.png)
