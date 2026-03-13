@@ -6,8 +6,8 @@ import random
 load_dotenv()
 
 app = Flask(__name__)
-PORT = os.getenv("PORT")
-DEBUG_MODE = bool(os.getenv("DEBUG_MODE"))
+PORT = os.getenv("PORT", 7006)
+DEBUG_MODE = bool(os.getenv("DEBUG_MODE", False))
 
 # Basic class for holding quote information
 class Quote():
