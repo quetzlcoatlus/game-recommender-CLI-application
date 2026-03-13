@@ -12,11 +12,12 @@ import datetime
 # generate JWT tokens for frontend applications (CLI and Web)
 # -----------------------------
 
-PORT = 7001
 DEBUG_MODE = True
 
 app = Flask(__name__)
 load_dotenv()
+
+PORT = os.getenv("PORT")
 
 AUTH0_DOMAIN = os.getenv("AUTH0_DOMAIN")
 AUTH_URL = f"https://{AUTH0_DOMAIN}/authorize"

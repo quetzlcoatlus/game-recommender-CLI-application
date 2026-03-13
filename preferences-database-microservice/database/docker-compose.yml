@@ -6,7 +6,7 @@ services:
 
     # Fixed localhost port for your microservice
     ports:
-      - "${DB_PORT}:3306"   # Host:Container
+      - "${PORT}:3306"   # Host:Container
 
     # Persistent data saved in a folder beside this compose file
     volumes:
