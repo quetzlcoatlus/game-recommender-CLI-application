@@ -50,7 +50,11 @@ Team members:
 Essentially where and how each microservice sends a packet to each microservice process. More details in specific microservice README.md
 
 ### Main program
-Only sends out requests
+Only sends out requests (Maintains JWT for login session)
+- Sends update (gets user ID) and delete session requests to Redis
+- Provides login link for Auth0
+- Sends preference requests with user ID to add retrieve and update preferences
+- Requests quote to display on the home screen
 
 ### auth0-microservice
 Default Port: 7001
@@ -82,7 +86,7 @@ Details for how to format requests in README.md for microservice
 ### game-catalog-microservice
 Default Port: 7004
 
-- /match_preferences: Returns a set of games with metadata to the recommender
+- /match_preferences: Returns a set of games with number of preferences matched to the recommender
 
 ### game-recommender-microservice
 Default Port: 7005
@@ -93,6 +97,7 @@ Default Port: 7005
 ### quote-generator-microservice
 Default Port: 7006
 
+- /: Shows the service is running
 - /quote: Takes a category and based on that returns a quote for the main program
 
 ## Overall design diagram

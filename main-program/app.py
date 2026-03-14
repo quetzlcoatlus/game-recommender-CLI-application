@@ -1,15 +1,9 @@
 """
-Docstring for textual.main
-
-Defines the main program implementation (Sprint 1)
-
 Classes are screens which are popped and pushed off the view stack
 """
 
 from dataclasses import dataclass
-
 from time import sleep
-
 import requests
 
 from textual.app import App, ComposeResult
@@ -23,14 +17,17 @@ import preference_options
 from dotenv import load_dotenv
 import os
 
-BACKEND_URL = "http://127.0.0.1:7001"
+load_dotenv()
 
+AUTH0_PORT = os.getenv("AUTH0_PORT", "7001")
+HOST = os.getenv("HOST", "http://localhost")
+AUTH0_DOMAIN = f"{HOST}:{AUTH0_PORT}"
 
 class AuthState:
-
+    """Class to store authentication state of the app, including username and JWT after login"""
     def __init__(self):
         self.username = ""
-        self.user = User()
+        self.jwt = ""
 
 
 class BaseCLIScreen(Screen):
@@ -83,7 +80,7 @@ class LoginScreen(BaseCLIScreen):
         self._log("Submit with Enter.\n")
         self._switch_to_username_mode()
         # printing the url to the log here
-        self._log(f"\n{BACKEND_URL}/login?app-type=CLI")
+        self._log(f"\n{AUTH0_DOMAIN}/login?app-type=CLI")
 
     # What user interacts with to enter their username
     def _switch_to_username_mode(self) -> None:
@@ -109,7 +106,7 @@ class LoginScreen(BaseCLIScreen):
 
         # If input is a valid token, proceed and save user info
         headers = {"Authorization": raw}
-        resp = requests.get(f"{BACKEND_URL}/verify-user", headers=headers)
+        resp = requests.get(f"{AUTH0_DOMAIN}/verify-user", headers=headers)
         if not resp.json().get("success"):
             self._log("User verification failed.")
             self.clear_input()
