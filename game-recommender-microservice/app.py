@@ -43,9 +43,6 @@ def get_recommendations():
     
     user_preferences = preferences_response.json()
 
-    # check format of user_preferences
-    print(user_preferences)
-
     # send request to Game Catalog microservice to get game list
     catalog_response = requests.post(
         GAME_CATALOG_URL + '/match_preferences',

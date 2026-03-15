@@ -134,6 +134,7 @@ class HomeScreen(BaseCLIScreen):
         self._log("Type 'help' to see commands.\n")
         self._log("Your changes are associated with your user if you quit the app.\n")
         self._log("If you're a new user, type the 'quick start' command to have\ninstructions you can follow for preference setup and a generation\nprinted on the screen!")
+        self._log(f"\n{get_random_quote_string()}")
 
     async def on_input_submitted(self, event: Input.Submitted) -> None:
         raw = event.value.strip()
@@ -165,21 +166,32 @@ class HomeScreen(BaseCLIScreen):
                 await app.action_quit()
             case "view":
                 if args[0] == "preferences":
+                    app.pop_screen()
                     app.push_screen(ViewPreferences())
                 else:
                     self._log("Second word in input is invalid.")
             case "edit":
                 if args[0] == "preferences":
+                    app.pop_screen()
                     app.push_screen(EditPreferences())
                 else:
                     self._log("Second word in input is invalid.")
             case "quick":
                 if len(args) != 1:
                     self._log("Too many arguments.")
-                if args[0] == "start":
+                elif args[0] == "start":
                     self.print_quick_start_message()
                 else:
                     self._log("Second word in input is invalid.")
+            case "generate":
+                if len(args) != 1 or args[0] != "recommendations":
+                    self._log("Needs to be followed with 'recommendations' exactly.")
+                else:
+                    user_id = verify_user(app.auth.jwt)
+                    recommendations = generate_recommendations(user_id)
+                    self._log("\nRecommendations:")
+                    for recommendation in recommendations:
+                        self._log(recommendation)
             case _:
                 self._log("Unrecognized input.")
 
@@ -190,6 +202,7 @@ class HomeScreen(BaseCLIScreen):
         self._log("exit - Quits the application")
         self._log("view preferences - Shows a screen with a list of current user's preferences")
         self._log("edit preferences - Shows a screen with a list of current user's preferences and shows how to edit them")
+        self._log("generate recommendations - Prints to the screen with a list of recommendations that match user preferences")
         self._log("quick start - Shows a basic guide for how to use this application")
 
     def print_quick_start_message(self) -> None:
@@ -227,6 +240,7 @@ class ViewPreferences(BaseCLIScreen):
         match cmd.lower():
             case "exit":
                 app.pop_screen()
+                app.push_screen(HomeScreen())
             case "edit":
                 if len(args) != 1:
                     self._log("Too many arguments.")
@@ -284,6 +298,7 @@ class EditPreferences(BaseCLIScreen):
         match cmd.lower():
             case "exit":
                 app.pop_screen()
+                app.push_screen(HomeScreen())
             case "edit" | "e":
                 if len(args) != 1:
                     self._log("Too many arguments.")
@@ -407,7 +422,7 @@ class EditDatePreference(BaseCLIScreen):
             app.pop_screen()
             return
         self._log(f"Editing {self.preference} of {app.auth.username}")
-        self._log("Type 'exit' to return to the edit screen or\nupdate (u) followed by and start_date and end_date in format 'YYYY-MM-DD' \nto update startdate or enddate in your preferences.")
+        self._log("Type 'exit' to return to the edit screen or\ pdate (u) followed by and start_date and end_date in format 'YYYY-MM-DD' \nto update startdate or enddate in your preferences.")
         self._log("startdate must be before enddate (they can be the same).")
         self._log("Examples")
         self._log("u 2006-01-01 2016-01-01")
@@ -533,6 +548,28 @@ def delete_genre_preference(user_id: str, genre: str):
             }
     )
 
+def generate_recommendations(user_id: str) -> list:
+    recommender_response = requests.post(
+        GAME_RECOMMENDER_DOMAIN + '/get_recommendations', 
+        json={
+            'user_id': user_id,
+            }
+    )
+    recommendations = recommender_response.json().get("recommendations")
+    return recommendations
+
+
+def get_random_quote_string():
+    quote_response = requests.post(
+        QUOTE_GENERATOR_DOMAIN + '/quote', 
+        json={
+            'category': 'video_game',
+            }
+    )
+    if not quote_response.ok:
+        return quote_response.json().get("error")
+    
+    return f"{quote_response.json().get("quote")} -{quote_response.json().get("source")}"
 
 if __name__ == "__main__":
     GameRecommenderApp().run()
