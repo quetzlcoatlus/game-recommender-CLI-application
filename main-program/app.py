@@ -11,9 +11,6 @@ from textual.widgets import Header, Input, RichLog
 from textual.screen import Screen
 from textual.reactive import reactive
 
-from auth_and_preferences import User, validate_credentials, VALID_USERS
-import preference_options
-
 from dotenv import load_dotenv
 import os
 
@@ -367,7 +364,7 @@ class EditPreference(BaseCLIScreen):
 class GameRecommenderApp(App):
     """Textual app which recommends games and interfaces with microservices"""
 
-    ENABLE_COMMAND_PALETTE = False # Off so user is constricted
+    ENABLE_COMMAND_PALETTE = False
     TITLE = "Game Recommender"
     SUB_TITLE = "Get recommendations for games based on your preferences!"
 
