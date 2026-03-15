@@ -64,6 +64,6 @@
 ### Redis Python Module
 - `redis_app = redis.Redis(host="localhost", port=REDIS_PORT, decode_responses=True)`
 
-### Docke General
+### Docker General
 - `docker exec -it <container name> redis-cli -a <password>`
 

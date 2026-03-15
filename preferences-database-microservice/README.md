@@ -1,3 +1,4 @@
+-- Active: 1771028527629@@127.0.0.1@3307@user_preferences
 # Microservice specifications
 
 Implements CRUD operations for the Game Recommender App connecting to a MySQL Docker container over using Flask.
@@ -188,3 +189,8 @@ Update Date Preference for User
 
 Delete Genre Preference for User
 - Deletes Genre from intersection table for userID.
+
+## Troubleshooting
+
+docker exec -it mariadb-local mariadb -u app_user -p user_preferences
+Prompted to enter password

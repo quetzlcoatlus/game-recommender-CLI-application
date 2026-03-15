@@ -105,6 +105,7 @@ def update_session():
     return jsonify({
         "success": True,
         "message": f"Hello, {user_info.get('name')}! Your session is updated.",
+        "username": user_info.get('name'),
         "user_id": user_id
     }), 200
     
