@@ -35,7 +35,7 @@ def get_options(preference: str):
         case "genre":
             return GENRE_OPTIONS
         case "date":
-            return ["Date formatted as: 'YYYY-MM-DD"]
+            return ["Date formatted as: 'YYYY-MM-DD' or 'null'"]
         case _:
             raise ValueError(f"Recieved invalid preference value: {preference}")
     

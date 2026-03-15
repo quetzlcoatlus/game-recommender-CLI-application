@@ -3,6 +3,7 @@ Classes are screens which are popped and pushed off the view stack
 """
 
 from dataclasses import dataclass
+from datetime import datetime
 from time import sleep
 import requests
 
@@ -288,10 +289,10 @@ class EditPreferences(BaseCLIScreen):
                     self._log("Too many arguments.")
                 elif args[0] in ("genre", "genres"):
                     app.pop_screen()
-                    app.push_screen(EditPreference("genre"))
+                    app.push_screen(EditGenrePreference())
                 elif args[0] in ("date", "dates"):
                     app.pop_screen()
-                    app.push_screen(EditPreference("date"))
+                    app.push_screen(EditDatePreference())
                 else:
                     self._log("Second word in input is invalid.")
             case _:
@@ -313,11 +314,11 @@ class EditPreferences(BaseCLIScreen):
             self._log(preference[0] + ": " + str(preference[1]))
 
 
-class EditPreference(BaseCLIScreen):
+class EditGenrePreference(BaseCLIScreen):
     """Screen where user edits the genres associated with their account"""
-    def __init__(self, preference: str):
+    def __init__(self):
         super().__init__()
-        self.preference = preference
+        self.preference = "genre"
         self.valid_options = preference_options.get_options(self.preference)
 
     def on_mount(self) -> None:
@@ -354,7 +355,8 @@ class EditPreference(BaseCLIScreen):
                 if len(args) != 1:
                     self._log("Too many arguments.")
                 elif args[0] in self.valid_options:
-                    app.auth.user.add_preference(self.preference, args[0])
+                    user_id = verify_user(app.auth.jwt)
+                    add_genre_preference(user_id, args[0])
                     self.print_user_preference(self.preference)
                 else:
                     self._log("Invalid genre option.")
@@ -362,10 +364,89 @@ class EditPreference(BaseCLIScreen):
                 if len(args) != 1:
                     self._log("Too many arguments.")
                 elif args[0] in self.valid_options:
-                    app.auth.user.delete_preference(self.preference, args[0])
+                    user_id = verify_user(app.auth.jwt)
+                    delete_genre_preference(user_id, args[0])
                     self.print_user_preference(self.preference)
                 else:
                     self._log("Invalid genre option.")
+            case _:
+                self._log("Unrecognized input.")
+
+    def print_preference_options(self, preference: str):
+        # Logs all unique options the preference can be assigned
+        for option in preference_options.get_options(preference):
+            self._log(option)
+
+    def print_user_preference(self, preference: str):
+        """prints preference dictionary associated with user"""
+        # Send request to preferences database
+        app = self.get_app()
+        user_id = verify_user(app.auth.jwt)
+
+        preferences_response = requests.post(
+            PREFERENCES_DOMAIN + '/get_preferences', 
+            json={
+                'user_id': user_id,
+                'preference': preference
+                }
+        )
+
+        preferences = preferences_response.json().get("preferences")
+        for preference in preferences.items():
+            self._log(preference[0] + ": " + str(preference[1]))
+
+class EditDatePreference(BaseCLIScreen):
+    """Screen where user edits the genres associated with their account"""
+    def __init__(self):
+        super().__init__()
+        self.preference = "date"
+
+    def on_mount(self) -> None:
+        app = self.get_app()
+        if not verify_user(app.auth.jwt):
+            app.pop_screen()
+            return
+        self._log(f"Editing {self.preference} of {app.auth.username}")
+        self._log("Type 'exit' to return to the edit screen or\nupdate (u) followed by and start_date and end_date in format 'YYYY-MM-DD' \nto update startdate or enddate in your preferences.")
+        self._log("startdate must be before enddate (they can be the same).")
+        self._log("Examples")
+        self._log("u 2006-01-01 2016-01-01")
+        self._log("u none 2016-01-01")
+        self._log("u None none")
+
+        self._log("Preferences determine how the recommender\ndecides what to recommend.\n")
+        self._log(f"{self.preference.capitalize()} Options: \n")
+        self.print_preference_options(self.preference)
+        self._log("")
+        self.print_user_preference(self.preference)
+
+    def on_input_submitted(self, event: Input.Submitted) -> None:
+        raw = event.value.strip()
+        self.clear_input()
+        if not raw:
+            return
+        
+        cmd, *args = raw.split()
+        self._handle_commands(cmd, args)
+    
+    def _handle_commands(self, cmd: str, args: list[str]) -> None:
+        # return await super()._handle_commands(cmd, args)
+        app = self.get_app()
+
+        match cmd.lower():
+            case "exit":
+                app.pop_screen()
+                app.push_screen(EditPreferences())
+            case "update" | "u":
+                if len(args) != 2:
+                    self._log("Needs exactly 2 arguments for command.")
+                else:
+                    try:
+                        user_id = verify_user(app.auth.jwt)
+                        update_date_preference(user_id, args[0], args[1])
+                        self.print_user_preference(self.preference)
+                    except ValueError:
+                        self._log("Invalid date format in second argument.")
             case _:
                 self._log("Unrecognized input.")
 
@@ -413,6 +494,44 @@ def verify_user(jwt: str) -> str:
     headers = {"Authorization": jwt}
     resp = requests.get(f"{REDIS_DOMAIN}/update_session", headers=headers)
     return resp.json().get("user_id")
+
+def add_genre_preference(user_id: str, genre: str):
+    # Send request to preferences database
+    return requests.post(
+        PREFERENCES_DOMAIN + '/add_preference', 
+        json={
+            'user_id': user_id,
+            'preference': "genre",
+            'preference_values': [genre]
+            }
+    )
+
+def update_date_preference(user_id: str, start_date: str, end_date: str):
+    # Send request to preferences database
+    if start_date in ("None", "none"):
+        start_date = None
+    if end_date in ("None", "none"):
+        end_date = None
+
+    return requests.post(
+        PREFERENCES_DOMAIN + '/update_preference', 
+        json={
+            'user_id': user_id,
+            'preference': "date",
+            'preference_values': [start_date, end_date]
+            }
+    )
+
+def delete_genre_preference(user_id: str, genre: str):
+    # Send request to preferences database
+    return requests.post(
+        PREFERENCES_DOMAIN + '/delete_preference', 
+        json={
+            'user_id': user_id,
+            'preference': "genre",
+            'preference_values': [genre]
+            }
+    )
 
 
 if __name__ == "__main__":

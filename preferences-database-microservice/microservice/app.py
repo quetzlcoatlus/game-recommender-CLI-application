@@ -229,7 +229,7 @@ def validate_preference_values_for_update_preference(preference, preference_valu
             }), 400
 
         # Makes sure end_time isn't before start_time, could've been handled in SP
-        if end_time < start_time:
+        if start_time and end_time and end_time < start_time:
             return jsonify({
                 'success': False,
                 'error': "Preference values must have dates start_date and end_date exactly 'YYYY-MM-DD' where end_date isn't before start_date"
