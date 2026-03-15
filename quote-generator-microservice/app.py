@@ -1,8 +1,13 @@
 from flask import Flask, request, jsonify
+import os
+from dotenv import load_dotenv
 import random
 
+load_dotenv()
+
 app = Flask(__name__)
-PORT = 5004
+PORT = os.getenv("PORT", 7006)
+DEBUG_MODE = os.getenv("DEBUG_MODE") == "True"
 
 # Basic class for holding quote information
 class Quote():
@@ -114,4 +119,4 @@ def jsonify_quote(quote: Quote):
 
 if __name__ == '__main__':
     print(f"Microservice running on http://localhost:{PORT}")
-    app.run(port=PORT, debug=True)
+    app.run(port=PORT, debug=DEBUG_MODE)

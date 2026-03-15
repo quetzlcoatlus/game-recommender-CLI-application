@@ -1,3 +1,4 @@
+-- Active: 1771028527629@@127.0.0.1@3307@user_preferences
 # Microservice specifications
 
 Implements CRUD operations for the Game Recommender App connecting to a MySQL Docker container over using Flask.
@@ -19,7 +20,7 @@ For this project to keep the scope reasonable, there is genre preference and a d
 You need to define a .env at the root of /database and /microservice
 
 microservice .env example
-```env
+```
 MYSQL_DATABASE_HOST=localhost
 MYSQL_DATABASE_PORT=3307
 MYSQL_DATABASE_USER=app_user
@@ -28,7 +29,7 @@ MYSQL_DATABASE_DB=user_preferences
 ```
 
 database .env example
-```env
+```
 # Database settings
 MARIADB_VERSION=latest
 DB_PORT=3307
@@ -57,21 +58,21 @@ POST requests
 
 Each POST request should take a JSON with this format in the body:
 
-Set of preference names includes: \['genre', 'date']
+Set of preference names includes: ['genre', 'date']
 
 'genre' takes one preference value which must match a name in the database, otherwise error.
 'date' takes two preference values which must be valid date times or 'null', with the first value being the startDate and the second being the endDate.
 
-Initialize user
+### Initialize user
 ```
 {
     'user_id': f'{user_id}'
 }
 ```
 
-Preference must be 'genre'
+### Add preference
 
-Add preference
+Preference must be 'genre'
 ```
 {
     'user_id': f'{user_id}',
@@ -80,7 +81,7 @@ Add preference
 }
 ```
 
-Get preference
+### Get preference
 ```
 {
     'user_id': f'{user_id}',
@@ -88,9 +89,27 @@ Get preference
 }
 ```
 
-Preference name must be 'date'
+Successful response includes:
+```
+{
+  "preferences": {
+    "date": [
+      start_date,
+      end_date
+    ],
+    "genre": [
+      genre_1,
+      ...
+      genre_n
+    ]
+  },
+  "success": true
+}
+```
 
-Update preference
+### Update preference
+
+Preference name must be 'date'
 ```
 {
     'user_id': f'{user_id}',
@@ -98,9 +117,10 @@ Update preference
     'preference_values': \[f'{value_1}', f'{value_2}]
 }
 ```
-Preference name must be 'genre'
 
-Delete preference
+### Delete preference
+
+Preference name must be 'genre'
 ```
 {
     'user_id': f'{user_id}',
@@ -169,3 +189,8 @@ Update Date Preference for User
 
 Delete Genre Preference for User
 - Deletes Genre from intersection table for userID.
+
+## Troubleshooting
+
+docker exec -it mariadb-local mariadb -u app_user -p user_preferences
+Prompted to enter password
