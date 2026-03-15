@@ -41,7 +41,7 @@ def get_recommendations():
     if not preferences_response.ok:
         return jsonify({"error": "failed to retrieve user preferences"}), 500
     
-    user_preferences = preferences_response.json().get("preferences")
+    user_preferences = preferences_response.json()
 
     # check format of user_preferences
     print(user_preferences)
@@ -49,26 +49,22 @@ def get_recommendations():
     # send request to Game Catalog microservice to get game list
     catalog_response = requests.post(
         GAME_CATALOG_URL + '/match_preferences',
-        json={user_preferences}
+        json=user_preferences
     )
 
     if not catalog_response.ok:
         return jsonify({"error": "failed to retrieve games from catalog"}), 500
     
-    list_of_games = catalog_response.json().get("games")
+    list_of_games = catalog_response.json().get('games')
     pruned_list_of_games = select_top_n_games_from_list(list_of_games, 10)
 
     # placeholder for recommendation logic
-    return jsonify({"recommendations": [pruned_list_of_games]})
+    return jsonify({"recommendations": pruned_list_of_games})
 
 def select_top_n_games_from_list(list_of_games: list, n: int) -> list:
-    # Selects top n games from list of tuples (game, n) based on their ranking
-    sorted_by_preference_match = sorted(list_of_games, key=lambda x: x[1])
-
-    result_list = []
-    for i in range(n):
-        result_list.append(sorted_by_preference_match[i])
-    return result_list
+    """Selects top n games from list of games based on how well they match user preferences"""
+    sorted_by_preference_match = sorted(list_of_games, key=lambda x: len(x[1]), reverse=True)
+    return sorted_by_preference_match[:n]
 
 # Initialize application
 if __name__ == "__main__":

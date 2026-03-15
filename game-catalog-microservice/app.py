@@ -46,25 +46,21 @@ def match_preferences():
     if genre_preferences:
         populate_matching_games_based_on_genre_preferences(genre_preferences, games, matching_games)
 
-    game_matches = {}
-    for game in matching_games:
-        # Add each to dictionary
-        game_matches[game[0]] = game[1]
-
-    return jsonify(game_matches), 200
+    return jsonify({'games': matching_games}), 200
     
 def handle_preferences(user_preferences):
     if not user_preferences:
         return jsonify({"error": "no preferences in request"}), 400
     
-def prepare_games_data(games):
+def prepare_games_data(games: pd.DataFrame):
     games = games[["name", "published_store", "genres"]]
+    games = games.dropna()
     games["published_store"] = pd.to_datetime(games["published_store"])
     games["name"] = games["name"].astype(str)
     games["genres"] = games["genres"].astype(str)
     return games
 
-def filter_games_by_date_range(date_preferences, games):
+def filter_games_by_date_range(date_preferences, games: pd.DataFrame):
     start_date = pd.to_datetime(date_preferences[0])
     end_date = pd.to_datetime(date_preferences[1])
 
@@ -80,24 +76,18 @@ def filter_games_by_date_range(date_preferences, games):
     # Prune games by date range
     return games[mask]
 
-def populate_matching_games_based_on_genre_preferences(genre_preferences, games, matching_games):
+def populate_matching_games_based_on_genre_preferences(genre_preferences, games: pd.DataFrame, matching_games):
     # Check if genre_preferences matches any values in genres for each game
     for row in games.itertuples():
-        genre_matches = 0
+        genre_matches = []
 
         for genre in row.genres.split(','):
             # Count how many genres are in genres
             if genre in genre_preferences:
-                genre_matches += 1
+                genre_matches.append(genre)
             
-        if genre_matches != 0:
-            if row.name not in (name for name, _ in matching_games):
-                matching_games.append([row.name, genre_matches])
-            else:
-                # Find the row with the name and iterate by 1
-                for game in matching_games:
-                    if row.name == game[0]:
-                        game[1] = game[1] + genre_matches
+        if genre_matches:
+            matching_games.append([row.name, genre_matches])
 
 # Initialize application
 if __name__ == "__main__":
